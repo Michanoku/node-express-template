@@ -1,8 +1,7 @@
-require("dotenv").config();
 const app = require("./app");
 
 const PORT = process.env.PORT || 3000;
-const isDev = process.env.NODE_ENV === "development";
+const isDev = process.env.NODE_END === "development";
 
 // Server
 if (isDev) {

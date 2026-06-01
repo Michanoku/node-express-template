@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const helmet = require("helmet");
 const compression = require("compression");
@@ -15,7 +16,9 @@ app.set("views", path.join(__dirname, "views"));
 // Middleware for logging, formdata and json
 app.use(helmet());
 app.use(compression());
-app.use(morgan("dev"));
+if (process.env.NODE_ENV !== "test") {
+  app.use(morgan("dev"));
+}
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
