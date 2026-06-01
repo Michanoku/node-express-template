@@ -1,5 +1,5 @@
-const request = require("supertest");
-const app = require("../app");
+import request from "supertest";
+import app from "../app.js";
 
 test("GET / should return 200", async () => {
   const res = await request(app).get("/");
