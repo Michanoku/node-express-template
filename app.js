@@ -1,13 +1,17 @@
-require("dotenv").config();
-const express = require("express");
-const helmet = require("helmet");
-const compression = require("compression");
-const morgan = require("morgan");
-const path = require("path");
+import "dotenv/config";
+import express from "express";
+import helmet from "helmet";
+import compression from "compression";
+import morgan from "morgan";
+import path from "path";
+import { fileURLToPath } from "url";
 
-const indexRoutes = require("./routes/index");
+import indexRoutes from "./routes/indexRoutes.js";
 
 const app = express();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // View Engine
 app.set("view engine", "ejs");
@@ -50,4 +54,4 @@ app.use((err, req, res, next) => {
   });
 });
 
-module.exports = app;
+export default app;
