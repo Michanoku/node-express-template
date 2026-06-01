@@ -1,4 +1,4 @@
-const { Pool } = require("pg");
-const config = require("./config");
+import { Pool } from "pg";
+import connectionString from "./config";
 
-module.exports = new Pool(config);
+export default new Pool({connectionString});

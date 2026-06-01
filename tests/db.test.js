@@ -1,6 +1,6 @@
-const pool = require("../db/pool");
-const request = require("supertest");
-const app = require("../app");
+import pool from "../db/pool";
+import request from "supertest";
+import app from "../app.js";
 
 test("db connection", async () => {
   const result = await pool.query("SELECT NOW()");
