@@ -1,22 +1,89 @@
 # Node Express Template
 
-A clean, minimal **Node.js + Express** starter template for building web applications for practice
+A clean, minimal **Node.js + Express** starter template for building web applications, with optional PostgreSQL and authentication branches.
+
+---
+
+## Available Branches
+
+This repository contains multiple starting points depending on your needs:
+
+### `main`
+
+A lightweight Express template featuring:
+
+* Express server setup
+* EJS templating
+* MVC-inspired structure
+* Helmet security middleware
+* Compression
+* Morgan logging
+* Error handling
+* Jest + Supertest testing setup
+* ESLint configuration
+
+---
+
+### `postgres`
+
+Extends the base template with PostgreSQL and Prisma.
+
+Additional features:
+
+* Prisma ORM setup
+* PostgreSQL configuration
+* Environment-based database configuration
+* Prisma migrations
+* Prisma Client integration
+
+---
+
+### `full-stack`
+
+Extends the PostgreSQL branch with authentication and session management.
+
+Additional features:
+
+* Passport authentication
+* Local username/password strategy
+* Bcrypt password hashing
+* Express-session configuration
+* Prisma session storage
+* Login and registration pages (EJS)
+* Request validation with Express Validator
+* Protected route examples
+* Authentication integration tests
 
 ---
 
 ## Features
 
+### Core Features
+
 * Express server setup
 * EJS templating engine
-* MVC-inspired structure (routes, controllers, views)
+* MVC-inspired structure
 * Environment variable support with dotenv
-* Security middleware (Helmet)
+* Helmet security middleware
 * Response compression
-* Request logging (Morgan)
-* Error handling (404 + global handler)
-* ESLint for code quality
-* Jest + Supertest ready for testing
-* Nodemon for development
+* Morgan request logging
+* Error handling
+* ESLint
+* Jest + Supertest testing
+
+### Additional Features by Branch
+
+| Feature                      | main | postgres | full-stack |
+| ---------------------------- | ---- | -------- | ---------- |
+| Express                      | ✓    | ✓        | ✓          |
+| EJS                          | ✓    | ✓        | ✓          |
+| Jest + Supertest             | ✓    | ✓        | ✓          |
+| PostgreSQL                   |      | ✓        | ✓          |
+| Prisma ORM                   |      | ✓        | ✓          |
+| Sessions                     |      |          | ✓          |
+| Passport Authentication      |      |          | ✓          |
+| Password Hashing             |      |          | ✓          |
+| Registration/Login Templates |      |          | ✓          |
 
 ---
 
@@ -24,65 +91,31 @@ A clean, minimal **Node.js + Express** starter template for building web applica
 
 ### 1. Install dependencies
 
-```
+```bash
 npm install
 ```
 
----
+### 2. Create Environment Variables
 
-### 2. Create `.env` file
-
-```
+```env
 NODE_ENV=development
 ```
 
----
+Additional variables may be required depending on the branch you are using.
 
-### 3. Run the app
+### 3. Run the Application
 
 Development:
 
-```
+```bash
 npm run dev
 ```
 
 Production:
 
-```
+```bash
 npm start
 ```
-
----
-
-## Middleware Included
-
-* **Helmet** → Security headers
-* **Compression** → Smaller response sizes
-* **Morgan** → HTTP request logging
-* **Express parsers** → JSON + form handling
-* **Static serving** → `/public` directory
-
----
-
-## Routing
-
-Routes are defined separately and mounted in `app.js`:
-
-```js
-app.use("/", indexRoutes);
-```
-
----
-
-## Error Handling
-
-### 404 Handler
-
-Triggered when no route matches.
-
-### Global Error Handler
-
-Catches all errors and renders a shared error view.
 
 ---
 
@@ -90,22 +123,20 @@ Catches all errors and renders a shared error view.
 
 Run tests:
 
-```
+```bash
 npm test
 ```
 
-Setup uses:
+Uses:
 
-* Jest (test runner)
-* Supertest (HTTP testing)
+* Jest
+* Supertest
 
 ---
 
 ## Linting
 
-Run ESLint:
-
-```
+```bash
 npm run lint
 ```
 
@@ -113,12 +144,14 @@ npm run lint
 
 ## Scripts
 
+```bash
+npm run dev
+npm start
+npm run lint
+npm test
 ```
-npm run dev     # Start with nodemon
-npm start       # Production start
-npm run lint    # Run ESLint
-npm test        # Run tests
-```
+
+---
 
 ## License
 
@@ -130,7 +163,8 @@ MIT
 
 This template is designed for:
 
-* learning Express fundamentals
-* quickly bootstrapping new projects
-* serving as a clean, reusable starting point
-
+* Learning Express fundamentals
+* Learning PostgreSQL and Prisma
+* Learning authentication with Passport
+* Quickly bootstrapping new projects
+* Serving as a reusable starting point
