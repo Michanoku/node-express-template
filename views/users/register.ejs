@@ -2,16 +2,17 @@
 <html lang="en">
 <%- include('../partials/head') %>
 
-<body>
-  <%- include('../partials/header') %>
-  <div>Register</div>
-  <form action="/register" method="post">
-    <input type="text" name="username">
-    <input type="password" name="password">
-    <input type="password" name="confirmation">
-    <button type="submit">Register</button>
-  </form>
-  <%- include('../partials/footer') %>
-</body>
+  <body>
+    <%- include('../partials/header') %>
+      <div>Register</div>
+      <%- include("../partials/errors.ejs") %>
+        <form action="/register" method="post">
+          <input type="text" name="username" minlength="2" maxlength="32">
+          <input type="password" name="password" minlength="12" maxlength="72">
+          <input type="password" name="confirmation" minlength="12" maxlength="72">
+          <button type="submit">Register</button>
+        </form>
+        <%- include('../partials/footer') %>
+  </body>
 
 </html>

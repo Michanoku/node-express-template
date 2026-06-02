@@ -2,28 +2,92 @@ import passport from "passport";
 import { generateHash } from "../lib/passwordUtils.js";
 import { isAuth } from "../lib/authMiddleware.js";
 import * as db from "../db/userQueries.js";
+import { ResultWithContextImpl } from "express-validator/lib/chain";
+import { body, validationResult, matchedData } from "express-validator";
 
-// TODO TRIM, SANITIZE, VALIDATE
+const validateRegister = [
+  body("name")
+    .trim()
+    .notEmpty()
+    .withMessage("Username is required.")
+    .bail()
+    .isLength({ min: 2, max: 32 })
+    .withMessage(`Username must be between 2 and 32 characters.`),
+  body("password")
+    .trim()
+    .notEmpty()
+    .withMessage("Password is required.")
+    .bail()
+    .isLength({ min: 12, max: 72 })
+    .withMessage(`Password must be between 12 and 72 characters.`),
+  body("confirmation")
+    .trim()
+    .notEmpty()
+    .withMessage("Confirmation is required.")
+    .bail()
+    .custom((value, { req }) => {
+      const confirmation = req.body.password === value;
+      if (!confirmation) {
+        throw new Error("Confirmation does not match password.");
+      }
+      return true;
+    }),
+];
+
+const validateLogin = [
+  body("email").trim().notEmpty().withMessage("Email is required."),
+  body("password").trim().notEmpty().withMessage("Password is required."),
+];
 
 const getLogin = (req, res) => {
   res.render("users/login", { title: "Login" });
 };
 
-const postLogin = passport.authenticate("local", {
-  failureRedirect: "/login",
-  successRedirect: "/",
-});
+const postLogin = [
+  validateLogin,
+  async (req, res, next) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).render("users/login", {
+        title: "Login",
+        errors: errors.array(),
+      });
+    }
+    next();
+  },
+  passport.authenticate("local", {
+    failureRedirect: "/login",
+    successRedirect: "/",
+  }),
+];
 
 const getRegister = (req, res) => {
   res.render("users/register", { title: "Register" });
 };
 
-const postRegister = async (req, res, next) => {
-  const hash = generateHash(req.body.password);
+const postRegister = [
+  validateRegister,
+  async (req, res, next) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).render("users/register", {
+        title: "Register",
+        errors: errors.array(),
+      });
+    }
+    const { name, password } = matchedData(req);
+    const hash = generateHash(password);
 
-  await db.createUser(req.body.username, hash);
-  res.redirect("/login");
-};
+    const newUser = await db.createUser(name, hash);
+    req.login(newUser, (err) => {
+      if (err) {
+        return next(err);
+      }
+
+      res.redirect("/");
+    });
+  },
+];
 
 const getLogout = (req, res, next) => {
   req.logout((err) => {
