@@ -1,6 +1,5 @@
 import passport from "passport";
 import { generateHash } from "../lib/passwordUtils.js";
-import { isAuth } from "../lib/authMiddleware.js";
 import * as db from "../db/userQueries.js";
 import { ResultWithContextImpl } from "express-validator/lib/chain";
 import { body, validationResult, matchedData } from "express-validator";
