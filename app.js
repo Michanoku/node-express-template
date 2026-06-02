@@ -1,4 +1,4 @@
-import "dotenv/config";
+import "./config/env.js";
 import bcrypt from "bcryptjs";
 import express from "express";
 import session from "express-session";
@@ -8,7 +8,6 @@ import compression from "compression";
 import morgan from "morgan";
 import path from "path";
 import { fileURLToPath } from "url";
-
 
 import indexRoutes from "./routes/indexRoutes.js";
 
