@@ -1,10 +1,14 @@
 import "dotenv/config";
+import bcrypt from "bcryptjs";
 import express from "express";
+import session from "express-session";
+import passport from "passport";
 import helmet from "helmet";
 import compression from "compression";
 import morgan from "morgan";
 import path from "path";
 import { fileURLToPath } from "url";
+
 
 import indexRoutes from "./routes/indexRoutes.js";
 
@@ -29,6 +33,17 @@ app.use(express.json());
 
 // Static files
 app.use(express.static(path.join(__dirname, "public")));
+
+app.use(session({
+    secret: process.env.SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        maxAge: 1000 * 60 * 60 * 24
+    },
+}));
+app.use(passport.initialize());
+app.use(passport.session());
 
 app.use("/", indexRoutes);
 
