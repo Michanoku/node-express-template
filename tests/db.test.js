@@ -1,9 +1,5 @@
-import pool from "../db/pool";
-import request from "supertest";
-import app from "../app.js";
+import { prisma } from "../lib/prisma.js";
 
 test("db connection", async () => {
-  const result = await pool.query("SELECT NOW()");
-  
-  expect(result.rows).toHaveLength(1);
+  await expect(prisma.$connect()).resolves.not.toThrow();
 });
