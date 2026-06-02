@@ -1,7 +1,6 @@
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import bcrypt from "bcryptjs";
-import pool from "../db/pool.js";
 import { validPassword } from "../lib/passwordUtils.js";
 import { lookupUserByName, lookupUserById } from "../db/userQueries.js";
 

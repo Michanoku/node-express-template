@@ -1,6 +1,6 @@
 import passport from "passport";
 import { genPassword } from "../lib/passwordUtils.js";
-import { isAuth } from "..lib/authMiddleware.js";
+import { isAuth } from "../lib/authMiddleware.js";
 import * as db from "../db/userQueries.js";
 
 // TODO TRIM, SANITIZE, VALIDATE
@@ -11,7 +11,7 @@ const getLogin = (req, res) => {
 
 const postLogin = passport.authenticate("local", {
   failureRedirect: "/login",
-  successRedirect: "/index",
+  successRedirect: "/",
 });
 
 const getRegister = (req, res) => {
@@ -26,8 +26,12 @@ const postRegister = async (req, res, next) => {
 };
 
 const getLogout = (req, res, next) => {
-    req.logout();
-    res.redirect('/index');
+    req.logout((err) => {
+        if (err) {
+            return next(err);
+        }
+        res.redirect('/');
+    });
 };
 
 // Test your auth, remove if no longer needed

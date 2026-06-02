@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<%- include('../partials/head') %>
+
+<body>
+  <%- include('../partials/header') %>
+  <div>Register</div>
+  <form action="/register" method="post">
+    <input type="text" name="username">
+    <input type="password" name="password">
+    <input type="password" name="confirmation">
+    <button type="submit">Register</button>
+  </form>
+  <%- include('../partials/footer') %>
+</body>
+
+</html>

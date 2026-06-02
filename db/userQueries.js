@@ -1,4 +1,4 @@
-import { prisma } from "../prisma/prisma.js";
+import { prisma } from "../lib/prisma.js";
 
 const createUser = async (username, hash) => {
     return await prisma.user.create({

@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client-js"
   output   = "../generated/prisma"
@@ -10,4 +5,22 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// Barebones User model for auth, expand or remove as necessary
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  hash      String
+  createdAt DateTime @default(now())
+}
+
+// Session model for persistence of sessions
+model Session {
+  id        String   @id @default(cuid())
+  sid       String   @unique
+  data      String
+  expiresAt DateTime
+
+  @@index([expiresAt])
 }

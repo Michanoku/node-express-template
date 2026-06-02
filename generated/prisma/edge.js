@@ -92,9 +92,34 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
   Serializable: 'Serializable'
 });
 
+exports.Prisma.UserScalarFieldEnum = {
+  id: 'id',
+  username: 'username',
+  hash: 'hash',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.SessionScalarFieldEnum = {
+  id: 'id',
+  sid: 'sid',
+  data: 'data',
+  expiresAt: 'expiresAt'
+};
+
+exports.Prisma.SortOrder = {
+  asc: 'asc',
+  desc: 'desc'
+};
+
+exports.Prisma.QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+};
+
 
 exports.Prisma.ModelName = {
-
+  User: 'User',
+  Session: 'Session'
 };
 /**
  * Create the Client
@@ -104,14 +129,14 @@ const config = {
   "clientVersion": "7.8.0",
   "engineVersion": "3c6e192761c0362d496ed980de936e2f3cebcd3a",
   "activeProvider": "postgresql",
-  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\n// Get a free hosted Postgres database in seconds: `npx create-db`\n\ngenerator client {\n  provider = \"prisma-client-js\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n"
+  "inlineSchema": "generator client {\n  provider = \"prisma-client-js\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\n// Barebones User model for auth, expand or remove as necessary\nmodel User {\n  id        String   @id @default(cuid())\n  username  String   @unique\n  hash      String\n  createdAt DateTime @default(now())\n}\n\n// Session model for persistence of sessions\nmodel Session {\n  id        String   @id @default(cuid())\n  sid       String   @unique\n  data      String\n  expiresAt DateTime\n\n  @@index([expiresAt])\n}\n"
 }
 
-config.runtimeDataModel = JSON.parse("{\"models\":{},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"User\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"username\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"hash\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Session\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"sid\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"data\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"expiresAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null}},\"enums\":{},\"types\":{}}")
 defineDmmfProperty(exports.Prisma, config.runtimeDataModel)
 config.parameterizationSchema = {
-  strings: JSON.parse("[]"),
-  graph: "AAAA"
+  strings: JSON.parse("[\"where\",\"User.findUnique\",\"User.findUniqueOrThrow\",\"orderBy\",\"cursor\",\"User.findFirst\",\"User.findFirstOrThrow\",\"User.findMany\",\"data\",\"User.createOne\",\"User.createMany\",\"User.createManyAndReturn\",\"User.updateOne\",\"User.updateMany\",\"User.updateManyAndReturn\",\"create\",\"update\",\"User.upsertOne\",\"User.deleteOne\",\"User.deleteMany\",\"having\",\"_count\",\"_min\",\"_max\",\"User.groupBy\",\"User.aggregate\",\"Session.findUnique\",\"Session.findUniqueOrThrow\",\"Session.findFirst\",\"Session.findFirstOrThrow\",\"Session.findMany\",\"Session.createOne\",\"Session.createMany\",\"Session.createManyAndReturn\",\"Session.updateOne\",\"Session.updateMany\",\"Session.updateManyAndReturn\",\"Session.upsertOne\",\"Session.deleteOne\",\"Session.deleteMany\",\"Session.groupBy\",\"Session.aggregate\",\"AND\",\"OR\",\"NOT\",\"id\",\"sid\",\"expiresAt\",\"equals\",\"in\",\"notIn\",\"lt\",\"lte\",\"gt\",\"gte\",\"not\",\"contains\",\"startsWith\",\"endsWith\",\"username\",\"hash\",\"createdAt\",\"set\"]"),
+  graph: "RxEgByoAAD8AMCsAAAQAECwAAD8AMC0BAAAAATsBAAAAATwBADwAIT1AAD0AIQEAAAABACABAAAAAQAgByoAAD8AMCsAAAQAECwAAD8AMC0BADwAITsBADwAITwBADwAIT1AAD0AIQADAAAABAAgAwAABQAwBAAAAQAgAwAAAAQAIAMAAAUAMAQAAAEAIAMAAAAEACADAAAFADAEAAABACAELQEAAAABOwEAAAABPAEAAAABPUAAAAABAQgAAAkAIAQtAQAAAAE7AQAAAAE8AQAAAAE9QAAAAAEBCAAACwAwAQgAAAsAMAQtAQBDACE7AQBDACE8AQBDACE9QABEACECAAAAAQAgCAAADgAgBC0BAEMAITsBAEMAITwBAEMAIT1AAEQAIQIAAAAEACAIAAAQACACAAAABAAgCAAAEAAgAwAAAAEAIA8AAAkAIBAAAA4AIAEAAAABACABAAAABAAgAxUAAEUAIBYAAEcAIBcAAEYAIAcqAAA-ADArAAAXABAsAAA-ADAtAQA0ACE7AQA0ACE8AQA0ACE9QAA1ACEDAAAABAAgAwAAFgAwFAAAFwAgAwAAAAQAIAMAAAUAMAQAAAEAIAcIAQA8ACEqAAA7ADArAAAdABAsAAA7ADAtAQAAAAEuAQAAAAEvQAA9ACEBAAAAGgAgAQAAABoAIAcIAQA8ACEqAAA7ADArAAAdABAsAAA7ADAtAQA8ACEuAQA8ACEvQAA9ACEAAwAAAB0AIAMAAB4AMAQAABoAIAMAAAAdACADAAAeADAEAAAaACADAAAAHQAgAwAAHgAwBAAAGgAgBAgBAAAAAS0BAAAAAS4BAAAAAS9AAAAAAQEIAAAiACAECAEAAAABLQEAAAABLgEAAAABL0AAAAABAQgAACQAMAEIAAAkADAECAEAQwAhLQEAQwAhLgEAQwAhL0AARAAhAgAAABoAIAgAACcAIAQIAQBDACEtAQBDACEuAQBDACEvQABEACECAAAAHQAgCAAAKQAgAgAAAB0AIAgAACkAIAMAAAAaACAPAAAiACAQAAAnACABAAAAGgAgAQAAAB0AIAMVAABAACAWAABCACAXAABBACAHCAEANAAhKgAAMwAwKwAAMAAQLAAAMwAwLQEANAAhLgEANAAhL0AANQAhAwAAAB0AIAMAAC8AMBQAADAAIAMAAAAdACADAAAeADAEAAAaACAHCAEANAAhKgAAMwAwKwAAMAAQLAAAMwAwLQEANAAhLgEANAAhL0AANQAhDhUAADcAIBYAADoAIBcAADoAIDABAAAAATEBAAAABDIBAAAABDMBAAAAATQBAAAAATUBAAAAATYBAAAAATcBADkAITgBAAAAATkBAAAAAToBAAAAAQsVAAA3ACAWAAA4ACAXAAA4ACAwQAAAAAExQAAAAAQyQAAAAAQzQAAAAAE0QAAAAAE1QAAAAAE2QAAAAAE3QAA2ACELFQAANwAgFgAAOAAgFwAAOAAgMEAAAAABMUAAAAAEMkAAAAAEM0AAAAABNEAAAAABNUAAAAABNkAAAAABN0AANgAhCDACAAAAATECAAAABDICAAAABDMCAAAAATQCAAAAATUCAAAAATYCAAAAATcCADcAIQgwQAAAAAExQAAAAAQyQAAAAAQzQAAAAAE0QAAAAAE1QAAAAAE2QAAAAAE3QAA4ACEOFQAANwAgFgAAOgAgFwAAOgAgMAEAAAABMQEAAAAEMgEAAAAEMwEAAAABNAEAAAABNQEAAAABNgEAAAABNwEAOQAhOAEAAAABOQEAAAABOgEAAAABCzABAAAAATEBAAAABDIBAAAABDMBAAAAATQBAAAAATUBAAAAATYBAAAAATcBADoAITgBAAAAATkBAAAAAToBAAAAAQcIAQA8ACEqAAA7ADArAAAdABAsAAA7ADAtAQA8ACEuAQA8ACEvQAA9ACELMAEAAAABMQEAAAAEMgEAAAAEMwEAAAABNAEAAAABNQEAAAABNgEAAAABNwEAOgAhOAEAAAABOQEAAAABOgEAAAABCDBAAAAAATFAAAAABDJAAAAABDNAAAAAATRAAAAAATVAAAAAATZAAAAAATdAADgAIQcqAAA-ADArAAAXABAsAAA-ADAtAQA0ACE7AQA0ACE8AQA0ACE9QAA1ACEHKgAAPwAwKwAABAAQLAAAPwAwLQEAPAAhOwEAPAAhPAEAPAAhPUAAPQAhAAAAAT4BAAAAAQE-QAAAAAEAAAAAAAAAAxUABhYABxcACAAAAAMVAAYWAAcXAAgAAAADFQAOFgAPFwAQAAAAAxUADhYADxcAEAECAQIDAQUGAQYHAQcIAQkKAQoMAgsNAwwPAQ0RAg4SBBETARIUARMVAhgYBRkZCRobChscChwfCh0gCh4hCh8jCiAlAiEmCyIoCiMqAiQrDCUsCiYtCicuAigxDSkyEQ"
 }
 config.compilerWasm = {
   getRuntime: async () => require('./query_compiler_fast_bg.js'),
