@@ -1,8 +1,10 @@
 import "./config/env.js";
-import bcrypt from "bcryptjs";
 import express from "express";
 import session from "express-session";
+import { PrismaSessionStore } from "@quixo3/prisma-session-store";
+import { prisma } from "./db/prisma.js";
 import passport from "passport";
+import "./config/passport.js";
 import helmet from "helmet";
 import compression from "compression";
 import morgan from "morgan";
@@ -10,6 +12,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 import indexRoutes from "./routes/indexRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
 
 const app = express();
 
@@ -33,18 +36,36 @@ app.use(express.json());
 // Static files
 app.use(express.static(path.join(__dirname, "public")));
 
-app.use(session({
-    secret: process.env.SECRET,
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-        maxAge: 1000 * 60 * 60 * 24
-    },
-}));
+const sessionConfig = {
+  secret: process.env.SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    maxAge: 1000 * 60 * 60 * 24,
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  },
+};
+if (process.env.NODE_ENV !== "test") {
+  sessionConfig.store = new PrismaSessionStore(prisma, {
+    checkPeriod: 2 * 60 * 1000,
+    dbRecordIdIsSessionId: false,
+  });
+}
+app.set("trust proxy", 1);
+app.use(session(sessionConfig));
 app.use(passport.initialize());
 app.use(passport.session());
 
+// Store user in locals (if any)
+app.use((req, res, next) => {
+  res.locals.user = req.user || null;
+  next();
+});
+
 app.use("/", indexRoutes);
+app.use("/", userRoutes);
 
 // 404
 app.use((req, res) => {
