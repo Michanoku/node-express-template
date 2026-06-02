@@ -1,7 +1,7 @@
+// This file contains the setup and config for passport and is imported into app.js
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
-import bcrypt from "bcryptjs";
-import { validPassword } from "../lib/passwordUtils.js";
+import { validatePassword } from "../lib/passwordUtils.js";
 import { lookupUserByName, lookupUserById } from "../db/userQueries.js";
 
 const verifyCallback = async (username, password, done) => {
@@ -11,12 +11,12 @@ const verifyCallback = async (username, password, done) => {
       return done(null, false);
     }
 
-    const isValid = validPassword(password, user.hash);
+    const isValid = validatePassword(password, user.hash);
 
     if (isValid) {
       return done(null, user);
     } else {
-     return done(null, false);
+      return done(null, false);
     }
   } catch (err) {
     return done(err);
@@ -31,7 +31,7 @@ passport.serializeUser((user, done) => {
   done(null, user.id);
 });
 
-passport.deserializeUser( async (userId, done) => {
+passport.deserializeUser(async (userId, done) => {
   try {
     const user = await lookupUserById(userId);
     if (user) {

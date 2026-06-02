@@ -1,5 +1,5 @@
 import passport from "passport";
-import { genPassword } from "../lib/passwordUtils.js";
+import { generateHash } from "../lib/passwordUtils.js";
 import { isAuth } from "../lib/authMiddleware.js";
 import * as db from "../db/userQueries.js";
 
@@ -19,25 +19,31 @@ const getRegister = (req, res) => {
 };
 
 const postRegister = async (req, res, next) => {
-  const hash = genPassword(req.body.password);
+  const hash = generateHash(req.body.password);
 
   await db.createUser(req.body.username, hash);
   res.redirect("/login");
 };
 
 const getLogout = (req, res, next) => {
-    req.logout((err) => {
-        if (err) {
-            return next(err);
-        }
-        res.redirect('/');
-    });
+  req.logout((err) => {
+    if (err) {
+      return next(err);
+    }
+    res.redirect("/");
+  });
 };
 
 // Test your auth, remove if no longer needed
 const getProtected = async (req, res) => {
-    res.send("User authenticated.");
-}
+  res.send("User authenticated.");
+};
 
-
-export { getLogin, postLogin, getRegister, postRegister, getLogout, getProtected };
+export {
+  getLogin,
+  postLogin,
+  getRegister,
+  postRegister,
+  getLogout,
+  getProtected,
+};
